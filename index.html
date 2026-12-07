@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pengeo</title>
+<meta name="claude:search" content="Pengeo is a penguin-themed geography quiz about world capitals and flags. Players pick a mode (classic, reverse, typing, flags, time attack, survival) and a continent, then answer while a small penguin slides across a changing landscape. Minimal white-and-ink design with an icy blue accent, Polish and English. Similar to capitals-of-the-world quiz games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, minimal, playful — same family as Penguess
+   IDEA: the penguin slides across the continent you're quizzing; each right answer pushes it further
+   PICTURE: one flat panorama strip whose landscape changes with the chosen continent
+   COLOUR and TYPE: paper white and ink, one icy blue accent, landscape colours only in the picture; Inter
+   LAYOUT: title row, picture, one quiet card; single column */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#111418);--card:light-dark(#fff,#181c21);--ink:light-dark(#14171c,#eef1f5);--mute:light-dark(#6a717c,#9aa3ae);--line:light-dark(#e5e8ec,#2a3038);--acc:light-dark(#1f6feb,#5b9bff);--soft:light-dark(#f1f3f6,#20252c);--ok:light-dark(#1a7f4b,#4cc38a);--bad:#e5484d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(16px,3vw,40px) max(4vw,14px)}
+button{font:500 15px Inter,sans-serif;min-height:46px;padding:10px 18px;border-radius:10px;border:1px solid var(--ink);cursor:pointer;background:var(--ink);color:var(--bg)}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button:hover{opacity:.88}button:disabled{opacity:.45;cursor:default}
+input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.flag{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;line-height:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+h1{font:600 clamp(24px,3.6vw,34px)/1.1 Inter,sans-serif;margin:0;letter-spacing:-.02em}
+h1 span{color:var(--mute);font-weight:400}
+.logo{width:32px;height:32px;vertical-align:-6px;margin-right:8px}
+.hr{display:flex;align-items:center;gap:12px;margin-left:auto}
+.rec{color:var(--mute);font-size:13px}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;padding:2px}
+.lang button{min-height:30px;padding:4px 12px;border:0;border-radius:999px;background:transparent;color:var(--mute);font-size:13px;font-weight:600}
+.lang button.on{background:var(--ink);color:var(--bg)}
+</style>
+<header>
+ <h1><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="23" rx="12" ry="14" fill="#1c2128"/><ellipse cx="20" cy="26" rx="8" ry="10" fill="#f7f9fb"/><circle cx="16.5" cy="16" r="1.6" fill="#fff"/><circle cx="23.5" cy="16" r="1.6" fill="#fff"/><circle cx="16.8" cy="16.2" r=".8" fill="#1c2128"/><circle cx="23.2" cy="16.2" r=".8" fill="#1c2128"/><path d="M17 19.5 L20 22 L23 19.5Z" fill="#f2a33a"/><path d="M12 20 Q20 25 28 20" stroke="#e5484d" stroke-width="2.4" fill="none"/><path d="M14 36.5 h4 M22 36.5 h4" stroke="#f2a33a" stroke-width="2.2" stroke-linecap="round"/></svg>Pengeo <span id="sub">· stolice świata</span></h1>
+ <div class="hr"><div class="rec" id="rec"></div><div class="lang" role="group" aria-label="Language"><button type="button" data-lang="pl">PL</button><button type="button" data-lang="en">EN</button></div></div>
+</header>
+
+<style>
+.scene{position:relative;height:clamp(150px,24vw,210px);border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(16,24,40,.08)}
+.scene svg.land{position:absolute;inset:0;width:100%;height:100%}
+.scene svg.land *{transition:fill .9s ease}
+#peng{position:absolute;bottom:14%;left:4%;width:clamp(54px,8vw,72px);transition:left 1s cubic-bezier(.3,1.2,.5,1);animation:bob 1.6s ease-in-out infinite;z-index:2}
+@keyframes bob{50%{transform:translateY(-2px) rotate(-2deg)}}
+.dist{position:absolute;left:14px;top:10px;font:600 22px Inter;color:#14171c;z-index:2}
+.dist small{display:block;font:500 12px Inter;color:#3d4450}
+.flash{position:absolute;inset:0;display:grid;place-items:center;font:600 clamp(26px,5vw,40px) Inter;color:#14171c;background:rgba(255,255,255,.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:3}
+.flash.on{opacity:1}
+.pop{position:absolute;z-index:3;font:700 18px Inter;color:#14171c;background:#fff;border-radius:999px;padding:3px 10px;box-shadow:0 4px 12px rgba(0,0,0,.15);animation:up 1s ease-out forwards;pointer-events:none}
+@keyframes up{to{transform:translateY(-40px);opacity:0}}
+</style>
+<section class="scene" id="scene" aria-label="Penguin journey">
+ <svg class="land" viewBox="0 0 800 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+   <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="s1" offset="0" stop-color="#dcefff"/><stop id="s2" offset="1" stop-color="#f4fbff"/></linearGradient>
+   <radialGradient id="sunG"><stop offset="0" stop-color="#fff3c2"/><stop offset=".55" stop-color="#ffd36e"/><stop offset="1" stop-color="#ffd36e" stop-opacity="0"/></radialGradient>
+   <g id="cl"><ellipse cx="0" cy="0" rx="26" ry="9" fill="#fff"/><ellipse cx="-12" cy="-6" rx="13" ry="9" fill="#fff"/><ellipse cx="10" cy="-8" rx="15" ry="11" fill="#fff"/></g>
+  </defs>
+  <rect width="800" height="200" fill="url(#sky)"/>
+  <circle cx="680" cy="44" r="36" fill="url(#sunG)" opacity=".85"/>
+  <use href="#cl" x="160" y="40" opacity=".9"/><use href="#cl" x="480" y="28" opacity=".75"/>
+  <path id="l1" d="M0 122 L70 78 L120 104 L200 58 L265 96 L330 70 L400 112 L470 66 L545 104 L610 52 L690 96 L760 74 L800 88 V200 H0Z" fill="#cfe3f1"/>
+  <path id="l2" d="M0 136 L60 112 L130 132 L210 104 L300 130 L380 110 L470 134 L560 108 L650 130 L740 112 L800 124 V200 H0Z" fill="#e2eef7"/>
+  <g id="props"></g>
+  <path id="l3" d="M0 150 Q200 140 400 148 T800 146 V200 H0Z" fill="#fff"/>
+  <path id="l4" d="M60 168 H230 M300 182 H380 M440 174 H650 M700 186 H770" stroke="#d2e5f2" stroke-width="2.5" stroke-linecap="round"/>
+ </svg>
+ <svg id="peng" viewBox="0 0 80 40" aria-label="Penguin">
+  <ellipse cx="40" cy="36" rx="30" ry="3" fill="rgba(0,0,0,.12)"/>
+  <path d="M8 26 Q10 12 34 12 Q62 12 70 22 Q72 30 60 33 L16 33 Q8 32 8 26Z" fill="#1c2128"/>
+  <path d="M16 30 Q30 22 58 26 Q62 30 56 32 L18 32Z" fill="#f7f9fb"/>
+  <circle cx="62" cy="19" r="2.2" fill="#fff"/><circle cx="62.5" cy="19" r="1.1" fill="#1c2128"/>
+  <path d="M69 21 L78 23 L69 25Z" fill="#f2a33a"/>
+  <path d="M30 22 Q22 16 14 20" stroke="#2c333c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M52 13 Q56 20 52 27" stroke="#e5484d" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M52 22 L44 30 L48 31 L54 24Z" fill="#e5484d"/>
+  <path d="M8 27 L2 24 M8 29 L1 30" stroke="#f2a33a" stroke-width="2" stroke-linecap="round"/>
+ </svg>
+ <div class="dist"><span id="dm">0 pkt</span><small id="bname">Świat</small></div>
+ <div class="flash" id="flash">Brrr!</div>
+</section>
+
+<style>
+.card{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px);display:flex;flex-direction:column;gap:18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06)}
+.lbl{font:600 13px Inter;color:var(--mute);margin:0 0 8px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.mode{text-align:left;background:transparent;color:var(--ink);border:1px solid var(--line);padding:14px 16px;border-radius:12px;min-height:96px;font-weight:400;line-height:1.45}
+.mode b{display:block;font:600 16px Inter;margin-bottom:4px}
+.mode small{color:var(--mute);font-size:14px}
+.mode.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.mi{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--soft);margin-bottom:8px}.mi svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:40px;padding:6px 14px;border-radius:999px;background:transparent;color:var(--ink);border:1px solid var(--line);font-size:14px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:13px;align-items:center}
+.quit{min-height:30px;padding:4px 12px;font-size:13px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px}
+.bar{height:4px;border-radius:4px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .3s,background .3s}.bar i.low{background:var(--bad)}
+.ask{color:var(--mute);font-size:15px;margin:0}
+.q{font:600 clamp(24px,3.6vw,34px)/1.15 Inter,sans-serif;margin:4px 0 0;letter-spacing:-.015em;text-wrap:balance;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.q .flag{font-size:clamp(64px,12vw,96px)}
+.q .fs{font-size:.9em}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{text-align:left;background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500;font-size:16px;min-height:54px;display:flex;gap:10px;align-items:center}
+.opt kbd{font:600 12px Inter;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 6px;flex:none}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.frm{display:flex;gap:8px;flex-wrap:wrap}
+input[type=text],input[type=search]{flex:1 1 220px;font:400 17px Inter;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+.shake{animation:sh .35s;border-color:var(--bad)!important}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.res{border-radius:12px;padding:12px 16px;background:var(--soft);font-size:15px}
+.res b{font-weight:600}
+.big{font:600 clamp(44px,8vw,68px)/1 Inter;margin:0;letter-spacing:-.03em}
+.stats{display:flex;gap:24px;flex-wrap:wrap;color:var(--mute);font-size:14px}.stats b{display:block;color:var(--ink);font:600 20px Inter}
+.miss{display:grid;gap:8px}
+.mrow{display:flex;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px;flex-wrap:wrap}
+.mrow span{color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font:600 13px Inter;color:var(--mute);padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:8px 6px;border-bottom:1px solid var(--line)}
+td.f{width:44px;font-size:24px}
+.lives{letter-spacing:2px}
+.credit{color:var(--mute);font-size:12px;margin-top:16px;text-align:center}
+</style>
+<main class="card" id="stage" aria-live="polite"></main>
+<p class="credit" id="credit"></p>
+</div>
+
+<script>
+{
+/* ISO;continent;country EN;capital EN;country PL;capital PL — "/" separates accepted alternatives, first one is shown; empty PL = same as EN */
+const RAW=`AL;eu;Albania;Tirana;;
+AD;eu;Andorra;Andorra la Vella;Andora;Andora/Andora la Vella
+AT;eu;Austria;Vienna;;Wiedeń
+BY;eu;Belarus;Minsk;Białoruś;Mińsk
+BE;eu;Belgium;Brussels;Belgia;Bruksela
+BA;eu;Bosnia and Herzegovina/Bosnia;Sarajevo;Bośnia i Hercegowina/Bośnia;Sarajewo
+BG;eu;Bulgaria;Sofia;Bułgaria;Sofia
+HR;eu;Croatia;Zagreb;Chorwacja;Zagrzeb
+CY;eu;Cyprus;Nicosia;Cypr;Nikozja
+CZ;eu;Czechia/Czech Republic;Prague;Czechy;Praga
+DK;eu;Denmark;Copenhagen;Dania;Kopenhaga
+EE;eu;Estonia;Tallinn;;
+FI;eu;Finland;Helsinki;Finlandia;
+FR;eu;France;Paris;Francja;Paryż
+DE;eu;Germany;Berlin;Niemcy;
+GR;eu;Greece;Athens;Grecja;Ateny
+HU;eu;Hungary;Budapest;Węgry;Budapeszt
+IS;eu;Iceland;Reykjavík;Islandia;
+IE;eu;Ireland;Dublin;Irlandia;
+IT;eu;Italy;Rome;Włochy;Rzym
+XK;eu;Kosovo;Pristina;Kosowo;Prisztina
+LV;eu;Latvia;Riga;Łotwa;Ryga
+LI;eu;Liechtenstein;Vaduz;;
+LT;eu;Lithuania;Vilnius;Litwa;Wilno
+LU;eu;Luxembourg;Luxembourg;Luksemburg;Luksemburg
+MT;eu;Malta;Valletta;;
+MD;eu;Moldova;Chișinău/Chisinau;Mołdawia;Kiszyniów
+MC;eu;Monaco;Monaco;Monako;Monako
+ME;eu;Montenegro;Podgorica;Czarnogóra;
+NL;eu;Netherlands/Holland;Amsterdam;Holandia/Niderlandy;
+MK;eu;North Macedonia/Macedonia;Skopje;Macedonia Północna/Macedonia;
+NO;eu;Norway;Oslo;Norwegia;
+PL;eu;Poland;Warsaw;Polska;Warszawa
+PT;eu;Portugal;Lisbon;Portugalia;Lizbona
+RO;eu;Romania;Bucharest;Rumunia;Bukareszt
+RU;eu;Russia;Moscow;Rosja;Moskwa
+SM;eu;San Marino;San Marino;;
+RS;eu;Serbia;Belgrade;;Belgrad
+SK;eu;Slovakia;Bratislava;Słowacja;Bratysława
+SI;eu;Slovenia;Ljubljana;Słowenia;Lublana/Ljubljana
+ES;eu;Spain;Madrid;Hiszpania;Madryt
+SE;eu;Sweden;Stockholm;Szwecja;Sztokholm
+CH;eu;Switzerland;Bern;Szwajcaria;Berno
+UA;eu;Ukraine;Kyiv/Kiev;Ukraina;Kijów
+GB;eu;United Kingdom/UK/Great Britain;London;Wielka Brytania;Londyn
+VA;eu;Vatican City/Vatican;Vatican City/Vatican;Watykan;Watykan
+AF;as;Afghanistan;Kabul;Afganistan;
+AM;as;Armenia;Yerevan;;Erywań
+AZ;as;Azerbaijan;Baku;Azerbejdżan;
+BH;as;Bahrain;Manama;Bahrajn;
+BD;as;Bangladesh;Dhaka;Bangladesz;Dhaka/Dakka
+BT;as;Bhutan;Thimphu;;
+BN;as;Brunei;Bandar Seri Begawan;;
+KH;as;Cambodia;Phnom Penh;Kambodża;
+CN;as;China;Beijing/Peking;Chiny;Pekin
+GE;as;Georgia;Tbilisi;Gruzja;
+IN;as;India;New Delhi;Indie;Nowe Delhi/Delhi
+ID;as;Indonesia;Jakarta;Indonezja;Dżakarta/Jakarta
+IR;as;Iran;Tehran;;Teheran
+IQ;as;Iraq;Baghdad;Irak;Bagdad
+IL;as;Israel;Jerusalem;Izrael;Jerozolima
+JP;as;Japan;Tokyo;Japonia;Tokio
+JO;as;Jordan;Amman;Jordania;
+KZ;as;Kazakhstan;Astana;Kazachstan;
+KW;as;Kuwait;Kuwait City/Kuwait;Kuwejt;Kuwejt
+KG;as;Kyrgyzstan;Bishkek;Kirgistan;Biszkek
+LA;as;Laos;Vientiane;;Wientian
+LB;as;Lebanon;Beirut;Liban;Bejrut
+MY;as;Malaysia;Kuala Lumpur;Malezja;
+MV;as;Maldives;Malé/Male;Malediwy;Male
+MN;as;Mongolia;Ulaanbaatar/Ulan Bator;;Ułan Bator
+MM;as;Myanmar/Burma;Naypyidaw;Mjanma/Birma;
+NP;as;Nepal;Kathmandu;;Katmandu
+KP;as;North Korea;Pyongyang;Korea Północna;Pjongjang
+OM;as;Oman;Muscat;;Maskat
+PK;as;Pakistan;Islamabad;;
+PH;as;Philippines;Manila;Filipiny;
+QA;as;Qatar;Doha;Katar;
+SA;as;Saudi Arabia;Riyadh;Arabia Saudyjska;Rijad
+SG;as;Singapore;Singapore;Singapur;Singapur
+KR;as;South Korea;Seoul;Korea Południowa;Seul
+LK;as;Sri Lanka;Sri Jayawardenepura Kotte/Kotte/Colombo;;
+SY;as;Syria;Damascus;;Damaszek
+TW;as;Taiwan;Taipei;Tajwan;Tajpej
+TJ;as;Tajikistan;Dushanbe;Tadżykistan;Duszanbe
+TH;as;Thailand;Bangkok;Tajlandia;
+TL;as;Timor-Leste/East Timor;Dili;Timor Wschodni;
+TR;as;Turkey/Türkiye;Ankara;Turcja;
+TM;as;Turkmenistan;Ashgabat;;Aszchabad
+AE;as;United Arab Emirates/UAE;Abu Dhabi;Zjednoczone Emiraty Arabskie/ZEA;Abu Zabi/Abu Dhabi
+UZ;as;Uzbekistan;Tashkent;;Taszkent
+VN;as;Vietnam;Hanoi;Wietnam;
+YE;as;Yemen;Sanaa/Sana'a;Jemen;Sana/Sanaa
+DZ;af;Algeria;Algiers;Algieria;Algier
+AO;af;Angola;Luanda;;
+BJ;af;Benin;Porto-Novo;;
+BW;af;Botswana;Gaborone;;
+BF;af;Burkina Faso;Ouagadougou;;Wagadugu/Ouagadougou
+BI;af;Burundi;Gitega;;
+CV;af;Cape Verde/Cabo Verde;Praia;Republika Zielonego Przylądka/Wyspy Zielonego Przylądka;Praja/Praia
+CM;af;Cameroon;Yaoundé/Yaounde;Kamerun;Jaunde
+CF;af;Central African Republic;Bangui;Republika Środkowoafrykańska;Bangi
+TD;af;Chad;N'Djamena/Ndjamena;Czad;Ndżamena
+KM;af;Comoros;Moroni;Komory;
+CD;af;DR Congo/Democratic Republic of the Congo;Kinshasa;Demokratyczna Republika Konga/DR Konga;Kinszasa
+CG;af;Republic of the Congo/Congo;Brazzaville;Kongo/Republika Konga;
+CI;af;Ivory Coast/Côte d'Ivoire;Yamoussoukro;Wybrzeże Kości Słoniowej;Jamusukro/Yamoussoukro
+DJ;af;Djibouti;Djibouti;Dżibuti;Dżibuti
+EG;af;Egypt;Cairo;Egipt;Kair
+GQ;af;Equatorial Guinea;Malabo;Gwinea Równikowa;
+ER;af;Eritrea;Asmara;Erytrea;
+SZ;af;Eswatini/Swaziland;Mbabane;Eswatini/Suazi;
+ET;af;Ethiopia;Addis Ababa;Etiopia;Addis Abeba
+GA;af;Gabon;Libreville;;
+GM;af;Gambia;Banjul;;
+GH;af;Ghana;Accra;;Akra
+GN;af;Guinea;Conakry;Gwinea;Konakry
+GW;af;Guinea-Bissau;Bissau;Gwinea Bissau;
+KE;af;Kenya;Nairobi;Kenia;
+LS;af;Lesotho;Maseru;;
+LR;af;Liberia;Monrovia;;
+LY;af;Libya;Tripoli;Libia;Trypolis
+MG;af;Madagascar;Antananarivo;Madagaskar;
+MW;af;Malawi;Lilongwe;;
+ML;af;Mali;Bamako;;
+MR;af;Mauritania;Nouakchott;Mauretania;Nawakszut
+MU;af;Mauritius;Port Louis;;
+MA;af;Morocco;Rabat;Maroko;
+MZ;af;Mozambique;Maputo;Mozambik;
+NA;af;Namibia;Windhoek;;
+NE;af;Niger;Niamey;;
+NG;af;Nigeria;Abuja;;
+RW;af;Rwanda;Kigali;;
+ST;af;São Tomé and Príncipe;São Tomé/Sao Tome;Wyspy Świętego Tomasza i Książęca;
+SN;af;Senegal;Dakar;;
+SC;af;Seychelles;Victoria;Seszele;Wiktoria/Victoria
+SL;af;Sierra Leone;Freetown;;
+SO;af;Somalia;Mogadishu;;Mogadiszu
+ZA;af;South Africa;Pretoria;RPA/Republika Południowej Afryki;
+SS;af;South Sudan;Juba;Sudan Południowy;Dżuba
+SD;af;Sudan;Khartoum;;Chartum
+TZ;af;Tanzania;Dodoma;;
+TG;af;Togo;Lomé/Lome;;
+TN;af;Tunisia;Tunis;Tunezja;
+UG;af;Uganda;Kampala;;
+ZM;af;Zambia;Lusaka;;
+ZW;af;Zimbabwe;Harare;;
+AG;na;Antigua and Barbuda;Saint John's;Antigua i Barbuda;
+BS;na;Bahamas;Nassau;Bahamy;
+BB;na;Barbados;Bridgetown;;
+BZ;na;Belize;Belmopan;;
+CA;na;Canada;Ottawa;Kanada;
+CR;na;Costa Rica;San José/San Jose;Kostaryka;
+CU;na;Cuba;Havana;Kuba;Hawana
+DM;na;Dominica;Roseau;Dominika;
+DO;na;Dominican Republic;Santo Domingo;Dominikana;
+SV;na;El Salvador;San Salvador;Salwador;
+GD;na;Grenada;St. George's/Saint George's;;
+GT;na;Guatemala;Guatemala City/Guatemala;Gwatemala;Gwatemala
+HT;na;Haiti;Port-au-Prince;;
+HN;na;Honduras;Tegucigalpa;;
+JM;na;Jamaica;Kingston;Jamajka;
+MX;na;Mexico;Mexico City;Meksyk;Meksyk
+NI;na;Nicaragua;Managua;Nikaragua;
+PA;na;Panama;Panama City/Panama;;Panama
+KN;na;Saint Kitts and Nevis;Basseterre;Saint Kitts i Nevis;
+LC;na;Saint Lucia;Castries;;
+VC;na;Saint Vincent and the Grenadines;Kingstown;Saint Vincent i Grenadyny;
+TT;na;Trinidad and Tobago;Port of Spain;Trynidad i Tobago;
+US;na;United States/USA;Washington, D.C./Washington;Stany Zjednoczone/USA;Waszyngton
+AR;sa;Argentina;Buenos Aires;Argentyna;
+BO;sa;Bolivia;Sucre/La Paz;Boliwia;
+BR;sa;Brazil;Brasília/Brasilia;Brazylia;
+CL;sa;Chile;Santiago;;
+CO;sa;Colombia;Bogotá/Bogota;Kolumbia;Bogota
+EC;sa;Ecuador;Quito;Ekwador;
+GY;sa;Guyana;Georgetown;Gujana;
+PY;sa;Paraguay;Asunción/Asuncion;Paragwaj;
+PE;sa;Peru;Lima;;
+SR;sa;Suriname;Paramaribo;Surinam;
+UY;sa;Uruguay;Montevideo;Urugwaj;
+VE;sa;Venezuela;Caracas;Wenezuela;
+AU;oc;Australia;Canberra;;
+FJ;oc;Fiji;Suva;Fidżi;
+KI;oc;Kiribati;South Tarawa/Tarawa;;Tarawa Południowa/Tarawa
+MH;oc;Marshall Islands;Majuro;Wyspy Marshalla;
+FM;oc;Micronesia;Palikir;Mikronezja;
+NR;oc;Nauru;Yaren;;
+NZ;oc;New Zealand;Wellington;Nowa Zelandia;
+PW;oc;Palau;Ngerulmud;;
+PG;oc;Papua New Guinea;Port Moresby;Papua-Nowa Gwinea;
+WS;oc;Samoa;Apia;;
+SB;oc;Solomon Islands;Honiara;Wyspy Salomona;
+TO;oc;Tonga;Nuku'alofa;;
+TV;oc;Tuvalu;Funafuti;;
+VU;oc;Vanuatu;Port Vila;;`;
+const C=RAW.trim().split('\n').map(l=>{const[iso,ct,ce,ke,cp,kp]=l.split(';');const s=x=>x.split('/');return{iso,ct,en:{c:s(ce),k:s(ke)},pl:{c:s(cp||ce),k:s(kp||ke)}}});
+const flagOf=iso=>String.fromCodePoint(...[...iso].map(ch=>127397+ch.charCodeAt(0)));
+
+const T={pl:{sub:'· stolice świata',pts:'pkt',rec:'Rekord',modeL:'Tryb',regL:'Kontynent',lenL:'Liczba pytań',all:'Wszystkie',start:'Graj',study:'Ściąga',
+ modes:{classic:['Klasyczny','Kraj → wybierz stolicę z 4 odpowiedzi.'],reverse:['Odwrotny','Stolica → zgadnij, czyjego kraju.'],type:['Wpisz sam','Kraj → wpisz stolicę. Bez podpowiedzi, za to więcej punktów.'],flags:['Flagi','Flaga → wybierz kraj.'],time:['Na czas','60 sekund, mieszanka pytań. Ile zdążysz?'],survival:['Przetrwanie','Trzy życia, pytania bez końca.']},
+ reg:{world:'Świat',eu:'Europa',as:'Azja',af:'Afryka',na:'Ameryka Pn.',sa:'Ameryka Pd.',oc:'Oceania'},
+ askCap:'Jaka jest stolica kraju',askCtry:'To stolica którego kraju?',askFlag:'Czyja to flaga?',askType:'Wpisz stolicę kraju',
+ check:'Sprawdź',skip:'Nie wiem',next:'Dalej',quit:'Menu',good:'Dobrze!',bad:'Niestety. Poprawnie:',almost:'Prawie! Zaliczone, poprawna pisownia:',
+ q:'Pytanie',end:'Koniec gry',correct:'Trafione',acc:'Celność',streak:'Najlepsza seria',again:'Jeszcze raz',menu:'Zmień tryb',newrec:'Nowy rekord!',misses:'Do powtórki',none:'Bez błędów. Pingwin dumny.',
+ search:'Szukaj kraju lub stolicy',country:'Kraj',capital:'Stolica',back:'Wróć',left:'s',ph:'np. Warszawa',lives:'Życia',
+ credit:'Stolice zgodnie z powszechnie przyjętymi listami ONZ. Boliwia: Sucre lub La Paz; Sri Lanka: Kotte lub Kolombo — obie zaliczone.'},
+ en:{sub:'· world capitals',pts:'pts',rec:'Best',modeL:'Mode',regL:'Continent',lenL:'Questions',all:'All',start:'Play',study:'Cheat sheet',
+ modes:{classic:['Classic','Country → pick the capital from 4.'],reverse:['Reverse','Capital → guess the country.'],type:['Type it','Country → type the capital. No hints, more points.'],flags:['Flags','Flag → pick the country.'],time:['Time attack','60 seconds, mixed questions. How many can you get?'],survival:['Survival','Three lives, endless questions.']},
+ reg:{world:'World',eu:'Europe',as:'Asia',af:'Africa',na:'N. America',sa:'S. America',oc:'Oceania'},
+ askCap:'What is the capital of',askCtry:'This is the capital of which country?',askFlag:'Whose flag is this?',askType:'Type the capital of',
+ check:'Check',skip:'No idea',next:'Next',quit:'Menu',good:'Correct!',bad:'Not quite. Answer:',almost:'Close enough! Correct spelling:',
+ q:'Question',end:'Game over',correct:'Correct',acc:'Accuracy',streak:'Best streak',again:'Play again',menu:'Change mode',newrec:'New best!',misses:'To review',none:'No mistakes. Proud penguin.',
+ search:'Search country or capital',country:'Country',capital:'Capital',back:'Back',left:'s',ph:'e.g. Warsaw',lives:'Lives',
+ credit:'Capitals follow common UN-based lists. Bolivia: Sucre or La Paz; Sri Lanka: Kotte or Colombo — both accepted.'}};
+const ICON={classic:'<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/>',reverse:'<path d="M7 7h11l-3-3M17 17H6l3 3"/>',type:'<path d="M4 7h16v10H4z"/><path d="M8 11h0M12 11h0M16 11h0M8 14h8"/>',flags:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',time:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/>',survival:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'};
+const SCN={world:['#dcefff','#f4fbff','#cfe3f1','#e2eef7','#ffffff','#d2e5f2'],eu:['#e3f0e6','#f6faf2','#b9d3ad','#93ba8a','#eef4ea','#dbe7d3'],as:['#ffe7cf','#fbeedf','#c9b7c9','#a99bb3','#f2efe8','#e3dccf'],af:['#ffe9c2','#fff6e3','#e8c88a','#d4a95f','#f4e2b8','#e6cf9a'],na:['#d9eef8','#f3f9f1','#9fc4a8','#6f9e7c','#eef4ea','#d5e4d6'],sa:['#cdeee0','#f0faf2','#7fbf8f','#4f9a68','#e5f2df','#cbe2c4'],oc:['#bfe6f7','#fff3df','#6fc0e3','#3d97c6','#f2d8a8','#fff0d2']};
+const DEC={world:'<g fill="#bcd8ec"><path d="M330 150 l14 -18 10 18Z"/><path d="M600 151 l9 -12 8 12Z"/></g>',
+ eu:'<g fill="#5b8a60"><path d="M90 150 l14 -46 14 46Z"/><path d="M640 150 l14 -46 14 46Z"/></g><g><rect x="400" y="96" width="30" height="54" fill="#d7c4ad"/><path d="M396 98 L415 72 L434 98Z" fill="#b15e47"/><rect x="438" y="110" width="40" height="40" fill="#e7d3ba"/><path d="M434 112 L458 92 L482 112Z" fill="#9f5543"/></g>',
+ as:'<g><rect x="380" y="118" width="60" height="6" fill="#b44b3a"/><path d="M370 118 Q410 100 450 118Z" fill="#7a3a2e"/><rect x="386" y="124" width="6" height="26" fill="#b44b3a"/><rect x="428" y="124" width="6" height="26" fill="#b44b3a"/><rect x="384" y="104" width="52" height="5" fill="#b44b3a"/><path d="M376 104 Q410 88 444 104Z" fill="#7a3a2e"/></g><g fill="#fff"><path d="M150 82 l-14 18 14-4 10 8 10-8 10 4Z" opacity=".8"/></g>',
+ af:'<g><path d="M160 150 V118" stroke="#7b5a3a" stroke-width="5"/><ellipse cx="160" cy="114" rx="42" ry="10" fill="#6f8f4a"/><path d="M560 150 L600 96 L640 150Z" fill="#d9b773"/><path d="M640 150 L668 114 L696 150Z" fill="#cfa962"/></g>',
+ na:'<g fill="#4f7d5a"><path d="M60 150 l12 -40 12 40Z"/><path d="M90 150 l12 -50 12 50Z"/><path d="M700 150 l12 -44 12 44Z"/></g><g fill="#8f9ab0"><rect x="380" y="80" width="26" height="70"/><rect x="410" y="60" width="22" height="90"/><rect x="436" y="92" width="30" height="58"/></g><g fill="#ffe7a6"><rect x="386" y="90" width="5" height="6"/><rect x="416" y="72" width="5" height="6"/><rect x="442" y="104" width="5" height="6"/></g>',
+ sa:'<g><path d="M480 150 L520 92 L548 104 L580 150Z" fill="#6c9a6f"/><g fill="#8a7f6e"><rect x="506" y="102" width="8" height="8"/><rect x="520" y="110" width="10" height="8"/><rect x="536" y="116" width="8" height="6"/></g></g><g fill="#2f6e45"><circle cx="120" cy="128" r="16"/><circle cx="146" cy="132" r="12"/><circle cx="700" cy="128" r="16"/></g>',
+ oc:'<g><path d="M120 152 Q117 120 118 92" stroke="#8c6a4a" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#6f9d5e"><path d="M118 92 Q95 84 80 98 Q100 90 118 96Z"/><path d="M118 92 Q140 82 158 94 Q138 88 118 96Z"/><path d="M118 92 Q112 72 96 66 Q110 78 116 94Z"/></g></g><g fill="#fff"><path d="M560 118 q14-12 22-30 q8 18 22 30Z"/><path d="M590 118 q10-10 16-24 q6 14 16 24Z"/></g>'};
+
+let lang='pl',mode='classic',reg='world',len=10,S=null,timerI=null;
+const $=s=>document.querySelector(s),stage=$('#stage');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st={get(k,d){try{const v=localStorage.getItem('pgcap_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pgcap_'+k,JSON.stringify(v))}catch(e){}}};
+lang=st.get('lang','pl');mode=st.get('mode','classic');reg=st.get('reg','world');len=st.get('len',10);
+const t=()=>T[lang];
+const nm=x=>x[lang].c[0],cap=x=>x[lang].k[0];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l').replace(/[^a-z0-9]/g,'');
+const lev=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));return d[a.length][b.length]};
+const pool=()=>reg=='world'?C:C.filter(x=>x.ct==reg);
+const recKey=()=>mode+'_'+reg+(['time','survival'].includes(mode)?'':'_'+len);
+
+function scene(r){const p=SCN[r];$('#s1').setAttribute('stop-color',p[0]);$('#s2').setAttribute('stop-color',p[1]);$('#l1').setAttribute('fill',p[2]);$('#l2').setAttribute('fill',p[3]);$('#l3').setAttribute('fill',p[4]);$('#l4').setAttribute('stroke',p[5]);$('#props').innerHTML=DEC[r];$('#bname').textContent=t().reg[r]}
+function peng(f){$('#peng').style.left=(4+Math.max(0,Math.min(1,f))*82)+'%'}
+function hud(){$('#dm').textContent=(S?S.score:0)+' '+t().pts}
+function showRec(){const r=st.get('rec_'+recKey(),0);$('#rec').textContent=r?t().rec+': '+r+' '+t().pts:''}
+function flash(txt){const f=$('#flash');f.textContent=txt;f.classList.add('on');setTimeout(()=>f.classList.remove('on'),550)}
+function pop(txt){const p=document.createElement('div');p.className='pop';p.textContent=txt;const pe=$('#peng');p.style.left=pe.offsetLeft+'px';p.style.top=(pe.offsetTop-20)+'px';$('#scene').appendChild(p);setTimeout(()=>p.remove(),1000)}
+
+function applyLang(){document.documentElement.lang=lang;document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang==lang));$('#sub').textContent=t().sub;$('#credit').textContent=t().credit;scene(reg);hud();showRec()}
+
+function home(){clearInterval(timerI);S=null;peng(0);hud();showRec();const L=t();
+ const lenOpts=[10,20,0];const fixed=['time','survival'].includes(mode);
+ stage.innerHTML=`<div><p class="lbl">${L.modeL}</p><div class="modes">${Object.keys(L.modes).map(m=>`<button type="button" class="mode${m==mode?' on':''}" data-m="${m}"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[m]}</svg></span><b>${L.modes[m][0]}</b><small>${L.modes[m][1]}</small></button>`).join('')}</div></div>
+ <div><p class="lbl">${L.regL}</p><div class="chips">${Object.keys(L.reg).map(r=>`<button type="button" class="chip${r==reg?' on':''}" data-r="${r}">${L.reg[r]} <span style="opacity:.6">${r=='world'?C.length:C.filter(x=>x.ct==r).length}</span></button>`).join('')}</div></div>
+ ${fixed?'':`<div><p class="lbl">${L.lenL}</p><div class="chips">${lenOpts.map(n=>`<button type="button" class="chip${n==len?' on':''}" data-l="${n}">${n||L.all}</button>`).join('')}</div></div>`}
+ <div class="row"><button type="button" id="go">${L.start}</button><button type="button" class="ghost" id="study">${L.study}</button></div>`;
+ stage.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;st.set('mode',mode);home()});
+ stage.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{reg=b.dataset.r;st.set('reg',reg);scene(reg);home()});
+ stage.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{len=+b.dataset.l;st.set('len',len);home()});
+ $('#go').onclick=start;$('#study').onclick=study;$('#go').focus({preventScroll:true})}
+
+function start(){const P=shuf(pool());const n=['time','survival'].includes(mode)?P.length:(len?Math.min(len,P.length):P.length);
+ S={deck:P,n,i:0,score:0,ok:0,done:0,streak:0,best:0,lives:3,miss:[],time:60,locked:false};hud();
+ if(mode=='time'){timerI=setInterval(()=>{S.time--;const b=$('#tb');if(b){b.style.width=(S.time/60*100)+'%';b.classList.toggle('low',S.time<=10)}const tl=$('#tl');if(tl)tl.textContent=S.time+t().left;if(S.time<=0){clearInterval(timerI);end()}},1000)}
+ ask()}
+
+function kind(){if(mode=='time'||mode=='survival')return['classic','reverse','flags','classic'][Math.random()*4|0];return mode}
+
+function ask(){if(!S)return;if(S.i>=S.deck.length)S.deck=shuf(pool()),S.i=0;const L=t(),x=S.deck[S.i];S.cur=x;S.k=kind();S.t0=Date.now();S.locked=false;
+ const metaR=mode=='time'?`<span id="tl">${S.time}${L.left}</span>`:mode=='survival'?`<span class="lives" aria-label="${L.lives}">${'♥'.repeat(S.lives)}<span style="opacity:.25">${'♥'.repeat(3-S.lives)}</span></span>`:`${L.q} ${S.done+1}/${S.n}`;
+ const prog=mode=='time'?S.time/60:mode=='survival'?1:S.done/S.n;
+ let q='';
+ if(S.k=='classic'||S.k=='type')q=`<p class="ask">${S.k=='type'?L.askType:L.askCap}</p><h2 class="q"><span class="flag fs">${flagOf(x.iso)}</span>${esc(nm(x))}${lang=='pl'?'':'?'}</h2>`;
+ if(S.k=='reverse')q=`<p class="ask">${L.askCtry}</p><h2 class="q">${esc(cap(x))}</h2>`;
+ if(S.k=='flags')q=`<p class="ask">${L.askFlag}</p><h2 class="q"><span class="flag">${flagOf(x.iso)}</span></h2>`;
+ let body='';
+ if(S.k=='type')body=`<form class="frm" id="tf" autocomplete="off"><input type="text" id="ti" placeholder="${L.ph}" aria-label="${L.capital}" spellcheck="false"><button type="submit">${L.check}</button><button type="button" class="ghost" id="sk">${L.skip}</button></form>`;
+ else{const same=pool().filter(y=>y!==x),near=shuf(same.filter(y=>y.ct==x.ct)),rest=shuf(C.filter(y=>y!==x&&!near.includes(y)));const ds=near.concat(rest).slice(0,3);S.opts=shuf([x,...ds]);
+  body=`<div class="opts">${S.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}"><kbd>${i+1}</kbd>${esc(S.k=='classic'?cap(o):nm(o))}</button>`).join('')}</div>`}
+ stage.innerHTML=`<div class="meta"><span>${L.modes[mode][0]} · ${L.reg[reg]}</span><span class="row" style="gap:12px">${metaR}<button type="button" class="quit" id="qt">${L.quit}</button></span></div>
+ <div class="bar"><i id="tb" style="width:${(mode=='time'?S.time/60:prog)*100}%"></i></div><div>${q}</div>${body}<div id="fb"></div>`;
+ $('#qt').onclick=home;
+ if(S.k=='type'){const ti=$('#ti');ti.focus({preventScroll:true});$('#tf').onsubmit=e=>{e.preventDefault();typed(ti.value)};$('#sk').onclick=()=>answer(false,null)}
+ else stage.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.i))}
+
+function pick(i){if(S.locked)return;const o=S.opts[i],ok=o===S.cur;stage.querySelectorAll('.opt').forEach((b,j)=>{if(S.opts[j]===S.cur)b.classList.add('good');else if(j==i)b.classList.add('bad');b.disabled=true});answer(ok,null)}
+
+function typed(v){if(S.locked)return;const g=norm(v);if(!g){$('#ti').classList.remove('shake');void $('#ti').offsetWidth;$('#ti').classList.add('shake');return}
+ const all=[...S.cur.pl.k,...S.cur.en.k].map(norm);if(all.includes(g))return answer(true,null);
+ const close=all.some(a=>a.length>4&&lev(a,g)<=(a.length>8?2:1));answer(close,close?'almost':null)}
+
+function answer(ok,note){S.locked=true;const L=t(),x=S.cur,dt=(Date.now()-S.t0)/1000;S.done++;S.i++;
+ if(ok){S.ok++;S.streak++;S.best=Math.max(S.best,S.streak);const base=S.k=='type'?150:100,speed=Math.max(0,Math.round(50-dt*5)),mult=1+Math.min(S.streak-1,4)*.25;const g=Math.round((base+speed)*mult);S.score+=g;pop('+'+g);flash(L.good)}
+ else{S.streak=0;S.miss.push(x);flash('Brrr!');if(mode=='survival')S.lives--}
+ hud();peng(mode=='time'||mode=='survival'?(S.ok%10)/10:S.done/S.n);
+ const ans=`<span class="flag">${flagOf(x.iso)}</span> <b>${esc(nm(x))}</b> — <b>${esc(cap(x))}</b>`;
+ const over=(mode=='survival'&&S.lives<=0)||(!['time','survival'].includes(mode)&&S.done>=S.n);
+ if(mode=='time'){if(!ok)$('#fb').innerHTML=`<div class="res">${L.bad} ${ans}</div>`;setTimeout(()=>{if(S&&S.time>0)ask()},ok?350:1100);return}
+ $('#fb').innerHTML=`<div class="res">${ok?(note=='almost'?L.almost:L.good):L.bad} ${ans}</div><div class="row" style="margin-top:12px"><button type="button" id="nx">${over?L.end:L.next} →</button></div>`;
+ if($('#ti'))$('#ti').disabled=true,$('#tf').querySelectorAll('button').forEach(b=>b.disabled=true);
+ const nx=$('#nx');nx.focus({preventScroll:true});nx.onclick=()=>over?end():ask()}
+
+function end(){clearInterval(timerI);const L=t(),k='rec_'+recKey(),old=st.get(k,0),nr=S.score>old;if(nr)st.set(k,S.score);showRec();peng(1);
+ const acc=S.done?Math.round(S.ok/S.done*100):0;const miss=[...new Set(S.miss)];
+ stage.innerHTML=`<div class="meta"><span>${L.modes[mode][0]} · ${L.reg[reg]}</span>${nr&&S.score?`<span style="color:var(--acc);font-weight:600">${L.newrec}</span>`:''}</div>
+ <div><p class="ask">${L.end}</p><p class="big">${S.score} <span style="font-size:.4em;color:var(--mute);font-weight:500">${L.pts}</span></p></div>
+ <div class="stats"><span><b>${S.ok}/${S.done}</b>${L.correct}</span><span><b>${acc}%</b>${L.acc}</span><span><b>${S.best}</b>${L.streak}</span></div>
+ <div class="row"><button type="button" id="ag">${L.again}</button><button type="button" class="ghost" id="mn">${L.menu}</button></div>
+ <div><p class="lbl">${L.misses}</p>${miss.length?`<div class="miss">${miss.map(x=>`<div class="mrow"><span><span class="flag">${flagOf(x.iso)}</span> ${esc(nm(x))}</span><b>${esc(cap(x))}</b></div>`).join('')}</div>`:`<p class="ask">${L.none}</p>`}</div>`;
+ $('#ag').onclick=start;$('#mn').onclick=home;$('#ag').focus({preventScroll:true})}
+
+function study(){const L=t();stage.innerHTML=`<div class="meta"><span>${L.study} · ${L.reg[reg]}</span><button type="button" class="quit" id="bk">${L.back}</button></div><input type="search" id="sq" placeholder="${L.search}" aria-label="${L.search}"><table><thead><tr><th></th><th>${L.country}</th><th>${L.capital}</th></tr></thead><tbody id="sb"></tbody></table>`;
+ const draw=()=>{const q=norm($('#sq').value);$('#sb').innerHTML=pool().filter(x=>!q||[...x.pl.c,...x.en.c,...x.pl.k,...x.en.k].some(s=>norm(s).includes(q))).sort((a,b)=>nm(a).localeCompare(nm(b),lang)).map(x=>`<tr><td class="f flag">${flagOf(x.iso)}</td><td>${esc(nm(x))}</td><td><b>${esc(cap(x))}</b></td></tr>`).join('')};
+ $('#sq').oninput=draw;draw();$('#bk').onclick=home}
+
+document.addEventListener('keydown',e=>{if(!S||S.locked||e.target.tagName=='INPUT')return;const n=+e.key;if(n>=1&&n<=4&&S.opts&&S.k!='type'&&stage.querySelector('.opt'))pick(n-1)});
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;st.set('lang',lang);applyLang();if(!S)home();else if(!S.locked)ask()});
+applyLang();home();
+}
+</script>
+</body>
+</html>
