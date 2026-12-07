@@ -75,6 +75,25 @@ h1 span{color:var(--mute);font-weight:400}
 @keyframes wheat{to{transform:translateY(-6px);opacity:.5}}
 #clouds{animation:drift 26s ease-in-out infinite alternate}
 @keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(40px)}}
+.acc{position:absolute;inset:0;pointer-events:none;z-index:2}
+.apill{position:absolute;right:12px;top:10px;display:flex;align-items:center;gap:6px;padding:5px 12px 5px 6px;border-radius:999px;background:rgba(255,255,255,.9);color:#14171c;font:600 13px Inter;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.apill svg{width:22px;height:22px;padding:4px;border-radius:50%;background:var(--mc);stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.apill b{color:var(--mc)}
+.watch{position:absolute;right:12px;top:6px;width:calc(var(--sh)*.36);max-width:96px;min-width:58px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.15))}
+.watch.low{animation:wob .5s ease-in-out infinite}@keyframes wob{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.hearts{position:absolute;right:12px;top:10px;display:flex;gap:4px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.15))}
+.hearts svg:first-child{animation:beat 1.1s ease-in-out infinite}@keyframes beat{50%{transform:scale(1.15)}}
+.stg{position:absolute;right:12px;top:44px;width:120px;font:600 11px Inter;color:#3d4450;text-align:right}
+.stg i{display:block;height:6px;margin-top:3px;border-radius:6px;background:rgba(255,255,255,.7);overflow:hidden}.stg b{display:block;height:100%;background:#e8577d;transition:width .8s}
+.bunting{position:absolute;left:18%;right:18%;top:0;display:flex;justify-content:space-between;font-size:clamp(14px,calc(var(--sh)*.1),26px);padding-top:4px}
+.bunting::before{content:"";position:absolute;left:0;right:0;top:-30px;height:50px;border-bottom:1.5px solid rgba(60,60,70,.45);border-radius:0 0 50% 50%}
+.bunting span{display:block}
+.keys{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:5px}
+.keys kbd{font:700 clamp(11px,calc(var(--sh)*.07),16px) Inter;color:#14171c;background:#fff;border:1px solid #c9d0da;border-bottom-width:3px;border-radius:6px;padding:3px 7px;animation:key 2.4s ease-in-out infinite}
+@keyframes key{0%,80%,100%{transform:translateY(0)}88%{transform:translateY(2px);border-bottom-width:1px}}
+.compass{position:absolute;right:12px;top:46px;width:calc(var(--sh)*.26);max-width:64px;min-width:40px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.15))}
+.compass .needle{transform-origin:30px 30px;animation:spin 6s ease-in-out infinite}@keyframes spin{0%{transform:rotate(-30deg)}50%{transform:rotate(200deg)}100%{transform:rotate(330deg)}}
+.pinD{position:absolute;right:30px;top:44px;width:calc(var(--sh)*.12);min-width:18px;animation:drop 2.2s cubic-bezier(.3,1.6,.5,1) infinite}@keyframes drop{0%{transform:translateY(-30px);opacity:0}30%,80%{transform:translateY(0);opacity:1}100%{opacity:0}}
 .flash{position:absolute;inset:0;display:grid;place-items:center;font:600 clamp(26px,5vw,40px) Inter;color:#14171c;background:rgba(255,255,255,.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:3}
 .flash.on{opacity:1}
 .pop{position:absolute;z-index:3;font:700 18px Inter;color:#14171c;background:#fff;border-radius:999px;padding:3px 10px;box-shadow:0 4px 12px rgba(0,0,0,.15);animation:up 1s ease-out forwards;pointer-events:none}
@@ -105,6 +124,7 @@ h1 span{color:var(--mute);font-weight:400}
   <path d="M8 27 L2 24 M8 29 L1 30" stroke="#f2a33a" stroke-width="2" stroke-linecap="round"/>
  </svg>
  <div class="wx" id="wx" aria-hidden="true"></div>
+ <div class="acc" id="acc" aria-hidden="true"></div>
  <div class="dist"><span id="dm">0 pkt</span><small id="bname">Świat</small></div>
  <div class="flash" id="flash">Brrr!</div>
 </section>
@@ -116,7 +136,12 @@ h1 span{color:var(--mute);font-weight:400}
 .mode{text-align:left;background:transparent;color:var(--ink);border:1px solid var(--line);padding:14px 16px;border-radius:12px;min-height:96px;font-weight:400;line-height:1.45}
 .mode b{display:block;font:600 16px Inter;margin-bottom:4px}
 .mode small{color:var(--mute);font-size:14px}
-.mode.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.mode{position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s,border-color .15s}.mode:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(16,24,40,.08);opacity:1}
+.mode::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:var(--mc);opacity:.08}
+.mode.on{border-color:var(--mc);box-shadow:inset 0 0 0 1.5px var(--mc),0 8px 24px color-mix(in srgb,var(--mc) 18%,transparent);background:color-mix(in srgb,var(--mc) 6%,var(--card))}
+.mode .mi{background:var(--mc)}.mode .mi svg{stroke:#fff}
+#go{min-height:52px;padding:12px 28px;font-size:17px;font-weight:600;border:0;background:var(--mc);color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--mc) 35%,transparent)}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--rc);margin-right:6px}
 .mi{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--soft);margin-bottom:8px}.mi svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:600px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}.mode{min-height:0;padding:12px}.mode small{font-size:13px;line-height:1.35}.mi{display:none}}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -369,7 +394,7 @@ const T={pl:{sub:'· stolice świata',pts:'pkt',rec:'Rekord',modeL:'Tryb',regL:'
  check:'Sprawdź',skip:'Nie wiem',next:'Dalej',quit:'Menu',good:'Dobrze!',bad:'Niestety. Poprawnie:',almost:'Prawie! Zaliczone, poprawna pisownia:',
  q:'Pytanie',end:'Koniec gry',correct:'Trafione',acc:'Celność',streak:'Najlepsza seria',again:'Jeszcze raz',menu:'Zmień tryb',newrec:'Nowy rekord!',misses:'Do powtórki',none:'Bez błędów. Pingwin dumny.',
  search:'Szukaj kraju lub stolicy',country:'Kraj',capital:'Stolica',back:'Wróć',left:'s',ph:'np. Warszawa',lives:'Życia',
- credit:'Stolice zgodnie z powszechnie przyjętymi listami ONZ. Boliwia: Sucre lub La Paz; Sri Lanka: Kotte lub Kolombo — obie zaliczone.'},
+ tour:'Podróż dookoła świata',next300:'Do następnego cudu',credit:'Stolice zgodnie z powszechnie przyjętymi listami ONZ. Boliwia: Sucre lub La Paz; Sri Lanka: Kotte lub Kolombo — obie zaliczone.'},
  en:{sub:'· world capitals',pts:'pts',rec:'Best',modeL:'Mode',regL:'Continent',lenL:'Questions',all:'All',start:'Play',study:'Cheat sheet',
  modes:{classic:['Classic','Country → pick the capital from 4.'],reverse:['Reverse','Capital → guess the country.'],type:['Type it','Country → type the capital. No hints, more points.'],flags:['Flags','Flag → pick the country.'],time:['Time attack','60 seconds, mixed questions. How many can you get?'],survival:['Survival','Three lives, endless questions. A new landmark every 300 pts.']},
  reg:{world:'World',eu:'Europe',as:'Asia',af:'Africa',na:'N. America',sa:'S. America',oc:'Oceania'},
@@ -377,7 +402,7 @@ const T={pl:{sub:'· stolice świata',pts:'pkt',rec:'Rekord',modeL:'Tryb',regL:'
  check:'Check',skip:'No idea',next:'Next',quit:'Menu',good:'Correct!',bad:'Not quite. Answer:',almost:'Close enough! Correct spelling:',
  q:'Question',end:'Game over',correct:'Correct',acc:'Accuracy',streak:'Best streak',again:'Play again',menu:'Change mode',newrec:'New best!',misses:'To review',none:'No mistakes. Proud penguin.',
  search:'Search country or capital',country:'Country',capital:'Capital',back:'Back',left:'s',ph:'e.g. Warsaw',lives:'Lives',
- credit:'Capitals follow common UN-based lists. Bolivia: Sucre or La Paz; Sri Lanka: Kotte or Colombo — both accepted.'}};
+ tour:'A trip around the world',next300:'To next landmark',credit:'Capitals follow common UN-based lists. Bolivia: Sucre or La Paz; Sri Lanka: Kotte or Colombo — both accepted.'}};
 const ICON={classic:'<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/>',reverse:'<path d="M7 7h11l-3-3M17 17H6l3 3"/>',type:'<path d="M4 7h16v10H4z"/><path d="M8 11h0M12 11h0M16 11h0M8 14h8"/>',flags:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',time:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/>',survival:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'};
 const SKY={world:['#dcefff','#f4fbff'],na:['#c3d2ee','#f3dccf'],eu:['#d4eafa','#f3faf1'],as:['#ffdcc7','#fff3e8'],sa:['#cbeedd','#effaf1'],oc:['#b6e3f7','#fff3df'],af:['#ffdcab','#fff4de']};
 const rnd=s=>()=>(s=(s*9301+49297)%233280)/233280;
@@ -577,6 +602,30 @@ function weather(k){const w=$('#wx');const r=Math.random;let s='';
  if(k=='af')s+='<b class="heat"></b>';
  w.innerHTML=s}
 
+const MC={classic:'#1f6feb',reverse:'#8b5cf6',type:'#0f9f8f',flags:'#e5484d',time:'#e8930c',survival:'#e8577d'};
+const RC={world:'#5b9bff',eu:'#6f9e5c',as:'#e5484d',af:'#e2b04f',na:'#7d8aa1',sa:'#2f9e68',oc:'#2fa9d9'};
+function smallVeg(ct,x){const y=152;return ct=='eu'?TREE(x,y,.7,'#6f9e5c','#86b36f'):ct=='na'?TREE(x,y,.65,'#e07a3a','#f2a33a'):ct=='as'?`<g transform="translate(${x} ${y}) scale(.7)"><path d="M0 0 Q-4 -20 4 -34" stroke="#6d4c3d" stroke-width="4" fill="none"/><circle cx="4" cy="-40" r="13" fill="#f7b6c8"/><circle cx="14" cy="-34" r="8" fill="#f39bb5"/></g>`:ct=='af'?ACACIA(x,y,.7):`<g transform="translate(${x} ${y}) scale(.7)"><use href="#palm"/></g>`}
+function panorama(){const g=$('#bg');$('#s1').setAttribute('stop-color','#a9d8ff');$('#s2').setAttribute('stop-color','#ffe8d6');$('#clouds').style.opacity=1;
+ $('#dm').textContent='Pengeo';$('#bname').textContent=t().tour;if(g.dataset.cur=='pan')return;g.dataset.cur='pan';g.style.opacity=0;clearTimeout(scene.tm);
+ const SEG=230,T=LM.length*SEG;
+ const seg=off=>LM.map((L,i)=>{const x=off+i*SEG+SEG/2,c=LMC[L.ct],gg=typeof L.g=='function'?L.g():L.g;return `<path d="M${x-150} 152 Q${x} 96 ${x+150} 152Z" fill="${c[0]}"/><g transform="translate(${x} 150) scale(${L.s*.62}) translate(${-L.cx} ${-(L.base||150)})">${L.pre||''}${gg}</g>${smallVeg(L.ct,x-86)}${smallVeg(L.ct,x+90)}`}).join('');
+ const mtn=off=>`<path d="M${off} 120 L${off+60} 84 L${off+120} 104 L${off+200} 64 L${off+270} 98 L${off+340} 76 L${off+420} 106 L${off+500} 70 L${off+580} 100 L${off+650} 80 L${off+730} 104 L${off+800} 120 V200 H${off}Z" fill="#d4e3f2"/><g fill="#fff"><path d="M${off+200} 64 l-12 12 8 -2 6 6 8 -8 4 2Z"/><path d="M${off+500} 70 l-12 12 8 -2 6 6 8 -8 4 2Z"/></g>`;
+ scene.tm=setTimeout(()=>{g.innerHTML=`<style>.pf{animation:pmove 90s linear infinite}.pl{animation:plm 80s linear infinite}.pd{animation:pdash 3s linear infinite}@keyframes pmove{to{transform:translateX(-800px)}}@keyframes plm{to{transform:translateX(-${T}px)}}@keyframes pdash{to{transform:translateX(-400px)}}</style>
+ <g class="pf">${mtn(0)}${mtn(800)}</g><g class="pl">${seg(0)}${seg(T)}</g>
+ <path d="M0 150 Q200 144 400 150 T800 148 V200 H0Z" fill="#f2f7fb"/>
+ <g class="pd" stroke="#d2e2ee" stroke-width="2.5" stroke-linecap="round">${[0,400,800].map(o=>`<path d="M${o+40} 170 H${o+150} M${o+210} 184 H${o+290} M${o+330} 176 H${o+390}"/>`).join('')}</g>`;g.style.opacity=1;weather('world')},g.innerHTML?300:0)}
+function heart(f){return `<svg viewBox="0 0 24 22" width="26" height="24"><path d="M12 21s-9-5.6-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.4-9 12-9 12z" fill="${f?'#e5484d':'rgba(255,255,255,.55)'}" stroke="${f?'#b8323a':'#c9b2b6'}" stroke-width="1.4"/></svg>`}
+function acc(){const a=$('#acc');if(!S){a.innerHTML='';return}const L=t(),c=MC[mode];let s='';
+ const pill=`<div class="apill" style="--mc:${c}"><svg viewBox="0 0 24 24">${ICON[mode]}</svg>${L.modes[mode][0]}${S.streak>1?` <b>×${S.streak}</b>`:''}</div>`;
+ if(mode=='time'){const f=Math.max(0,S.time/60),R=24,C=2*Math.PI*R;s=`<div class="watch${S.time<=10?' low':''}"><svg viewBox="0 0 60 66"><rect x="25" y="0" width="10" height="6" rx="2" fill="#3d4450"/><path d="M47 12 l5 -5" stroke="#3d4450" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="36" r="28" fill="#fff" stroke="#3d4450" stroke-width="3"/><circle cx="30" cy="36" r="${R}" fill="none" stroke="#eef1f5" stroke-width="6"/><circle cx="30" cy="36" r="${R}" fill="none" stroke="${S.time<=10?'#e5484d':c}" stroke-width="6" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 30 36)" stroke-linecap="round"/><text x="30" y="42" text-anchor="middle" font-size="17" font-weight="700" fill="#14171c" font-family="Inter">${S.time}</text></svg></div>`}
+ else if(mode=='survival'){const p=(S.score%300)/300;s=`<div class="hearts">${[0,1,2].map(i=>heart(i<S.lives)).join('')}</div><div class="stg"><span>${L.next300}</span><i><b style="width:${p*100}%"></b></i></div>`}
+ else s=pill;
+ if(mode=='flags')s+=`<div class="bunting">${(S.bunt||(S.bunt=shuf(C).slice(0,14))).map((x,i)=>`<span class="flag" style="transform:rotate(${i%2?6:-6}deg) translateY(${Math.sin(i/13*Math.PI)*14}px)">${flagOf(x.iso)}</span>`).join('')}</div>`;
+ if(mode=='type')s+=`<div class="keys">${'PENGEO'.split('').map((k,i)=>`<kbd style="animation-delay:${-i*.4}s">${k}</kbd>`).join('')}</div>`;
+ if(mode=='reverse')s+=`<svg class="compass" viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#fff" stroke="#3d4450" stroke-width="2.5"/><g class="needle"><path d="M30 8 L35 30 L25 30Z" fill="#e5484d"/><path d="M30 52 L35 30 L25 30Z" fill="#3d4450"/></g><circle cx="30" cy="30" r="3" fill="#fff" stroke="#3d4450"/><text x="30" y="7" text-anchor="middle" font-size="7" font-weight="700" fill="#3d4450" font-family="Inter" dy="6">N</text></svg>`;
+ if(mode=='classic')s+=`<svg class="pinD" viewBox="0 0 24 34"><path d="M12 33C12 33 2 20 2 12A10 10 0 0 1 22 12C22 20 12 33 12 33Z" fill="${c}" stroke="#fff" stroke-width="1.6"/><circle cx="12" cy="12" r="4" fill="#fff"/></svg>`;
+ a.innerHTML=s}
+
 function scene(r){$('#s1').setAttribute('stop-color',SKY[r][0]);$('#s2').setAttribute('stop-color',SKY[r][1]);$('#clouds').style.opacity=r=='af'?0:1;$('#bname').textContent=t().reg[r];const g=$('#bg');if(g.dataset.cur==r)return;g.dataset.cur=r;g.style.opacity=0;clearTimeout(scene.tm);scene.tm=setTimeout(()=>{g.innerHTML=MORE[r].b+DEC[r]()+MORE[r].f+VEG[r];weather(r);g.style.opacity=1},g.innerHTML?300:0)}
 let lang='pl',mode='classic',reg='world',len=10,S=null,timerI=null;
 const $=s=>document.querySelector(s),stage=$('#stage');
@@ -592,32 +641,32 @@ const pool=()=>reg=='world'?C:C.filter(x=>x.ct==reg);
 const recKey=()=>mode+'_'+reg+(['time','survival'].includes(mode)?'':'_'+len);
 
 function peng(f){$('#peng').style.left=(4+Math.max(0,Math.min(1,f))*82)+'%'}
-function hud(){$('#dm').textContent=(S?S.score:0)+' '+t().pts}
+function hud(){if(S)$('#dm').textContent=S.score+' '+t().pts}
 function showRec(){const r=st.get('rec_'+recKey(),0);$('#rec').textContent=r?t().rec+': '+r+' '+t().pts:''}
 function flash(txt){const f=$('#flash');f.textContent=txt;f.classList.add('on');setTimeout(()=>f.classList.remove('on'),550)}
 function pop(txt){const p=document.createElement('div');p.className='pop';p.textContent=txt;const pe=$('#peng');p.style.left=pe.offsetLeft+'px';p.style.top=(pe.offsetTop-20)+'px';$('#scene').appendChild(p);setTimeout(()=>p.remove(),1000)}
 
-function applyLang(){document.documentElement.lang=lang;document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang==lang));$('#sub').textContent=t().sub;$('#credit').textContent=t().credit;if(S&&mode=='survival')landmark(S.stage);else scene(reg);hud();showRec()}
+function applyLang(){document.documentElement.lang=lang;document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang==lang));$('#sub').textContent=t().sub;$('#credit').textContent=t().credit;if(!S)panorama();else if(mode=='survival')landmark(S.stage);else scene(reg);acc();hud();showRec()}
 
-function home(){clearInterval(timerI);S=null;peng(0);scene(reg);hud();showRec();const L=t();
+function home(){clearInterval(timerI);S=null;peng(.06);acc();hud();showRec();panorama();const L=t();
  const lenOpts=[10,20,0];const fixed=['time','survival'].includes(mode);
- stage.innerHTML=`<div><p class="lbl">${L.modeL}</p><div class="modes">${Object.keys(L.modes).map(m=>`<button type="button" class="mode${m==mode?' on':''}" data-m="${m}"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[m]}</svg></span><b>${L.modes[m][0]}</b><small>${L.modes[m][1]}</small></button>`).join('')}</div></div>
- <div><p class="lbl">${L.regL}</p><div class="chips">${Object.keys(L.reg).map(r=>`<button type="button" class="chip${r==reg?' on':''}" data-r="${r}">${L.reg[r]} <span style="opacity:.6">${r=='world'?C.length:C.filter(x=>x.ct==r).length}</span></button>`).join('')}</div></div>
+ stage.innerHTML=`<div><p class="lbl">${L.modeL}</p><div class="modes">${Object.keys(L.modes).map(m=>`<button type="button" class="mode${m==mode?' on':''}" data-m="${m}" style="--mc:${MC[m]}"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[m]}</svg></span><b>${L.modes[m][0]}</b><small>${L.modes[m][1]}</small></button>`).join('')}</div></div>
+ <div><p class="lbl">${L.regL}</p><div class="chips">${Object.keys(L.reg).map(r=>`<button type="button" class="chip${r==reg?' on':''}" data-r="${r}" style="--rc:${RC[r]}"><i></i>${L.reg[r]} <span style="opacity:.6">${r=='world'?C.length:C.filter(x=>x.ct==r).length}</span></button>`).join('')}</div></div>
  ${fixed?'':`<div><p class="lbl">${L.lenL}</p><div class="chips">${lenOpts.map(n=>`<button type="button" class="chip${n==len?' on':''}" data-l="${n}">${n||L.all}</button>`).join('')}</div></div>`}
- <div class="row"><button type="button" id="go">${L.start}</button><button type="button" class="ghost" id="study">${L.study}</button></div>`;
+ <div class="row"><button type="button" id="go" style="--mc:${MC[mode]}">${L.start} →</button><button type="button" class="ghost" id="study">${L.study}</button></div>`;
  stage.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;st.set('mode',mode);home()});
- stage.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{reg=b.dataset.r;st.set('reg',reg);scene(reg);home()});
+ stage.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{reg=b.dataset.r;st.set('reg',reg);home()});
  stage.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{len=+b.dataset.l;st.set('len',len);home()});
  $('#go').onclick=start;$('#study').onclick=study;$('#go').focus({preventScroll:true})}
 
 function start(){const P=shuf(pool());const n=['time','survival'].includes(mode)?P.length:(len?Math.min(len,P.length):P.length);
- S={deck:P,n,i:0,score:0,ok:0,done:0,streak:0,best:0,lives:3,miss:[],time:60,locked:false};hud();if(mode=='survival'){S.stage=0;landmark(0)}
- if(mode=='time'){timerI=setInterval(()=>{S.time--;const b=$('#tb');if(b){b.style.width=(S.time/60*100)+'%';b.classList.toggle('low',S.time<=10)}const tl=$('#tl');if(tl)tl.textContent=S.time+t().left;if(S.time<=0){clearInterval(timerI);end()}},1000)}
+ S={deck:P,n,i:0,score:0,ok:0,done:0,streak:0,best:0,lives:3,miss:[],time:60,locked:false};hud();if(mode=='survival'){S.stage=0;landmark(0)}else scene(reg);acc();
+ if(mode=='time'){timerI=setInterval(()=>{S.time--;const b=$('#tb');if(b){b.style.width=(S.time/60*100)+'%';b.classList.toggle('low',S.time<=10)}const tl=$('#tl');if(tl)tl.textContent=S.time+t().left;acc();if(S.time<=0){clearInterval(timerI);end()}},1000)}
  ask()}
 
 function kind(){if(mode=='time'||mode=='survival')return['classic','reverse','flags','classic'][Math.random()*4|0];return mode}
 
-function ask(){if(!S)return;if(S.i>=S.deck.length)S.deck=shuf(pool()),S.i=0;const L=t(),x=S.deck[S.i];S.cur=x;S.k=kind();S.t0=Date.now();S.locked=false;
+function ask(){if(!S)return;if(S.i>=S.deck.length)S.deck=shuf(pool()),S.i=0;const L=t(),x=S.deck[S.i];S.cur=x;S.k=kind();S.t0=Date.now();S.locked=false;acc();
  const metaR=mode=='time'?`<span id="tl">${S.time}${L.left}</span>`:mode=='survival'?`<span class="lives" aria-label="${L.lives}">${'♥'.repeat(S.lives)}<span style="opacity:.25">${'♥'.repeat(3-S.lives)}</span></span>`:`${L.q} ${S.done+1}/${S.n}`;
  const prog=mode=='time'?S.time/60:mode=='survival'?1:S.done/S.n;
  let q='';
@@ -643,7 +692,7 @@ function typed(v){if(S.locked)return;const g=norm(v);if(!g){$('#ti').classList.r
 function answer(ok,note){S.locked=true;const L=t(),x=S.cur,dt=(Date.now()-S.t0)/1000;S.done++;S.i++;
  if(ok){S.ok++;S.streak++;S.best=Math.max(S.best,S.streak);const base=S.k=='type'?150:100,speed=Math.max(0,Math.round(50-dt*5)),mult=1+Math.min(S.streak-1,4)*.25;const g=Math.round((base+speed)*mult);S.score+=g;pop('+'+g);flash(L.good)}
  else{S.streak=0;S.miss.push(x);flash('Brrr!');if(mode=='survival')S.lives--}
- hud();if(ok&&mode=='survival'){const ns=Math.floor(S.score/300);if(ns>S.stage){S.stage=ns;peng(1);setTimeout(()=>{const p=$('#peng');p.style.transition='none';peng(0);void p.offsetWidth;p.style.transition='';landmark(ns);setTimeout(()=>peng((S.score%300)/300),350)},900)}else peng((S.score%300)/300)}else if(ok)peng(mode=='time'?(S.ok%10)/10:S.ok/S.n);
+ hud();acc();if(ok&&mode=='survival'){const ns=Math.floor(S.score/300);if(ns>S.stage){S.stage=ns;peng(1);setTimeout(()=>{const p=$('#peng');p.style.transition='none';peng(0);void p.offsetWidth;p.style.transition='';landmark(ns);setTimeout(()=>peng((S.score%300)/300),350)},900)}else peng((S.score%300)/300)}else if(ok)peng(mode=='time'?(S.ok%10)/10:S.ok/S.n);
  const ans=`<span class="flag">${flagOf(x.iso)}</span> <b>${esc(nm(x))}</b> — <b>${esc(cap(x))}</b>`;
  const over=(mode=='survival'&&S.lives<=0)||(!['time','survival'].includes(mode)&&S.done>=S.n);
  if(mode=='time'){if(!ok)$('#fb').innerHTML=`<div class="res">${L.bad} ${ans}</div>`;setTimeout(()=>{if(S&&S.time>0)ask()},ok?350:1100);return}
