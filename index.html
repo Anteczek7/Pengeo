@@ -430,7 +430,7 @@ function typed(v){if(S.locked)return;const g=norm(v);if(!g){$('#ti').classList.r
 function answer(ok,note){S.locked=true;const L=t(),x=S.cur,dt=(Date.now()-S.t0)/1000;S.done++;S.i++;
  if(ok){S.ok++;S.streak++;S.best=Math.max(S.best,S.streak);const base=S.k=='type'?150:100,speed=Math.max(0,Math.round(50-dt*5)),mult=1+Math.min(S.streak-1,4)*.25;const g=Math.round((base+speed)*mult);S.score+=g;pop('+'+g);flash(L.good)}
  else{S.streak=0;S.miss.push(x);flash('Brrr!');if(mode=='survival')S.lives--}
- hud();peng(mode=='time'||mode=='survival'?(S.ok%10)/10:S.done/S.n);
+ hud();if(ok)peng(mode=='time'||mode=='survival'?(S.ok%10)/10:S.ok/S.n);
  const ans=`<span class="flag">${flagOf(x.iso)}</span> <b>${esc(nm(x))}</b> — <b>${esc(cap(x))}</b>`;
  const over=(mode=='survival'&&S.lives<=0)||(!['time','survival'].includes(mode)&&S.done>=S.n);
  if(mode=='time'){if(!ok)$('#fb').innerHTML=`<div class="res">${L.bad} ${ans}</div>`;setTimeout(()=>{if(S&&S.time>0)ask()},ok?350:1100);return}
@@ -438,7 +438,7 @@ function answer(ok,note){S.locked=true;const L=t(),x=S.cur,dt=(Date.now()-S.t0)/
  if($('#ti'))$('#ti').disabled=true,$('#tf').querySelectorAll('button').forEach(b=>b.disabled=true);
  const nx=$('#nx');nx.focus({preventScroll:true});nx.onclick=()=>over?end():ask()}
 
-function end(){clearInterval(timerI);const L=t(),k='rec_'+recKey(),old=st.get(k,0),nr=S.score>old;if(nr)st.set(k,S.score);showRec();peng(1);
+function end(){clearInterval(timerI);const L=t(),k='rec_'+recKey(),old=st.get(k,0),nr=S.score>old;if(nr)st.set(k,S.score);showRec();if(!['time','survival'].includes(mode))peng(S.ok/S.n);
  const acc=S.done?Math.round(S.ok/S.done*100):0;const miss=[...new Set(S.miss)];
  stage.innerHTML=`<div class="meta"><span>${L.modes[mode][0]} · ${L.reg[reg]}</span>${nr&&S.score?`<span style="color:var(--acc);font-weight:600">${L.newrec}</span>`:''}</div>
  <div><p class="ask">${L.end}</p><p class="big">${S.score} <span style="font-size:.4em;color:var(--mute);font-weight:500">${L.pts}</span></p></div>
