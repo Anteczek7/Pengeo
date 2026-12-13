@@ -2,7 +2,14 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a7ce0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pengeo">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Pengeo</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22fg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235aaaff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%232a7ce0%22/%3E%3C/linearGradient%3E%3CclipPath%20id%3D%22fc%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2224%22/%3E%3C/clipPath%3E%3C/defs%3E%3Cg%20clip-path%3D%22url%28%23fc%29%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url%28%23fg%29%22/%3E%3Cpath%20d%3D%22M0%2074%20Q50%2063%20100%2074%20V100%20H0Z%22%20fill%3D%22%23eef6fd%22/%3E%3C/g%3E%3Cpath%20d%3D%22M79%2033C79%2033%2071%2025%2071%2019.5A8%208%200%200%201%2087%2019.5C87%2025%2079%2033%2079%2033Z%22%20fill%3D%22%23e5484d%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.8%22/%3E%3Ccircle%20cx%3D%2279%22%20cy%3D%2219.5%22%20r%3D%223%22%20fill%3D%22%23fff%22/%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2256%22%20rx%3D%2221%22%20ry%3D%2225%22%20fill%3D%22%231c2128%22/%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2263%22%20rx%3D%2214.5%22%20ry%3D%2217.5%22%20fill%3D%22%23f7f9fb%22/%3E%3Ccircle%20cx%3D%2243.5%22%20cy%3D%2245%22%20r%3D%224.2%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2256.5%22%20cy%3D%2245%22%20r%3D%224.2%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2245.5%22%20r%3D%222.2%22%20fill%3D%22%231c2128%22/%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2245.5%22%20r%3D%222.2%22%20fill%3D%22%231c2128%22/%3E%3Cpath%20d%3D%22M45.5%2050%20H54.5%20L50%2055Z%22%20fill%3D%22%23f2a33a%22/%3E%3Cpath%20d%3D%22M33%2053%20Q50%2063%2067%2053%22%20stroke%3D%22%23e5484d%22%20stroke-width%3D%226%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Crect%20x%3D%2237%22%20y%3D%2279%22%20width%3D%2211%22%20height%3D%225%22%20rx%3D%222.5%22%20fill%3D%22%23f2a33a%22/%3E%3Crect%20x%3D%2252%22%20y%3D%2279%22%20width%3D%2211%22%20height%3D%225%22%20rx%3D%222.5%22%20fill%3D%22%23f2a33a%22/%3E%3C/svg%3E">
 <meta name="claude:search" content="Pengeo is a penguin-themed geography quiz about world capitals and flags. Players pick a mode (classic, reverse, typing, flags, time attack, survival) and a continent, then answer while a small penguin slides across a changing landscape. Minimal white-and-ink design with an icy blue accent, Polish and English. Similar to capitals-of-the-world quiz games.">
@@ -19,7 +26,24 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 :root{--sh:clamp(140px,min(40vh,30vw),540px)}
-.wrap{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:clamp(12px,2vw,28px) clamp(12px,3vw,48px)}
+.wrap{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:max(clamp(12px,2vw,28px),env(safe-area-inset-top)) max(clamp(12px,3vw,48px),env(safe-area-inset-right)) max(clamp(12px,2vw,28px),env(safe-area-inset-bottom)) max(clamp(12px,3vw,48px),env(safe-area-inset-left))}
+button,.opt,.mode,.chip{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{-webkit-user-select:none;user-select:none;overscroll-behavior-y:none}input{-webkit-user-select:text;user-select:text}
+button:active{transform:scale(.97)}
+@media(hover:none){.mode:hover{transform:none;box-shadow:none}}
+@media(max-width:600px){:root{--sh:clamp(170px,30vh,260px)}header{margin-bottom:10px}h1{font-size:24px}h1 span{display:none}
+ .card{padding:16px;gap:14px;border-radius:20px}.scene{border-radius:20px}
+ .opt{min-height:62px;font-size:17px;border-radius:14px}.opt kbd{display:none}
+ #go{width:100%;min-height:58px;font-size:18px;border-radius:16px}#study{width:100%}
+ #nx{width:100%;min-height:56px;font-size:17px;border-radius:14px}
+ .frm input{min-height:56px;font-size:18px}.frm button{flex:1}
+ .q{font-size:28px}.credit{display:none}}
+@media(display-mode:standalone),(display-mode:fullscreen){.credit{display:none}}
+.inst{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,#2a7ce0 10%,var(--card));border:1px solid color-mix(in srgb,#2a7ce0 30%,transparent);font-size:14px}
+.inst img{width:42px;height:42px;border-radius:10px;flex:none}.inst div{flex:1}.inst b{display:block;font-size:15px}
+.inst .quit{background:transparent;color:var(--mute);border:0;font-size:18px;min-height:36px;padding:4px 8px}
+.opt:disabled{opacity:.5}.opt.good:disabled,.opt.bad:disabled{opacity:1}
+.inst button:not(.quit){min-height:40px;padding:6px 14px;font-size:14px;background:#2a7ce0;border-color:#2a7ce0;color:#fff;border-radius:10px}
 .wrap>main{flex:1}
 @media(min-width:1100px){body{font-size:17px}}
 button{font:500 15px Inter,sans-serif;min-height:46px;padding:10px 18px;border-radius:10px;border:1px solid var(--ink);cursor:pointer;background:var(--ink);color:var(--bg)}
@@ -402,7 +426,7 @@ const T={pl:{sub:'· stolice świata',pts:'pkt',rec:'Rekord',modeL:'Tryb',regL:'
  check:'Sprawdź',skip:'Nie wiem',next:'Dalej',quit:'Menu',good:'Dobrze!',bad:'Niestety. Poprawnie:',almost:'Prawie! Zaliczone, poprawna pisownia:',
  q:'Pytanie',end:'Koniec gry',correct:'Trafione',acc:'Celność',streak:'Najlepsza seria',again:'Jeszcze raz',menu:'Zmień tryb',newrec:'Nowy rekord!',misses:'Do powtórki',none:'Bez błędów. Pingwin dumny.',
  search:'Szukaj kraju lub stolicy',country:'Kraj',capital:'Stolica',back:'Wróć',left:'s',ph:'np. Warszawa',lives:'Życia',
- tour:'Podróż dookoła świata',hs:['krajów i stolic','regionów','trybów gry','Twój rekord'],next300:'Do następnego cudu',credit:'Stolice zgodnie z powszechnie przyjętymi listami ONZ. Boliwia: Sucre lub La Paz; Sri Lanka: Kotte lub Kolombo — obie zaliczone.'},
+ tour:'Podróż dookoła świata',inst:['Zainstaluj Pengeo','Graj jak w aplikację, także offline.','Stuknij Udostępnij, potem „Do ekranu początkowego”.','Zainstaluj'],hs:['krajów i stolic','regionów','trybów gry','Twój rekord'],next300:'Do następnego cudu',credit:'Stolice zgodnie z powszechnie przyjętymi listami ONZ. Boliwia: Sucre lub La Paz; Sri Lanka: Kotte lub Kolombo — obie zaliczone.'},
  en:{sub:'· world capitals',pts:'pts',rec:'Best',modeL:'Mode',regL:'Continent',lenL:'Questions',all:'All',start:'Play',study:'Cheat sheet',
  modes:{classic:['Classic','Country → pick the capital from 4.'],reverse:['Reverse','Capital → guess the country.'],type:['Type it','Country → type the capital. No hints, more points.'],flags:['Flags','Flag → pick the country.'],time:['Time attack','60 seconds, mixed questions. How many can you get?'],survival:['Survival','Three lives, endless questions. A new landmark every 300 pts.']},
  reg:{world:'World',eu:'Europe',as:'Asia',af:'Africa',na:'N. America',sa:'S. America',oc:'Oceania'},
@@ -410,7 +434,7 @@ const T={pl:{sub:'· stolice świata',pts:'pkt',rec:'Rekord',modeL:'Tryb',regL:'
  check:'Check',skip:'No idea',next:'Next',quit:'Menu',good:'Correct!',bad:'Not quite. Answer:',almost:'Close enough! Correct spelling:',
  q:'Question',end:'Game over',correct:'Correct',acc:'Accuracy',streak:'Best streak',again:'Play again',menu:'Change mode',newrec:'New best!',misses:'To review',none:'No mistakes. Proud penguin.',
  search:'Search country or capital',country:'Country',capital:'Capital',back:'Back',left:'s',ph:'e.g. Warsaw',lives:'Lives',
- tour:'A trip around the world',hs:['countries & capitals','regions','game modes','your best'],next300:'To next landmark',credit:'Capitals follow common UN-based lists. Bolivia: Sucre or La Paz; Sri Lanka: Kotte or Colombo — both accepted.'}};
+ tour:'A trip around the world',inst:['Install Pengeo','Play it like an app, even offline.','Tap Share, then “Add to Home Screen”.','Install'],hs:['countries & capitals','regions','game modes','your best'],next300:'To next landmark',credit:'Capitals follow common UN-based lists. Bolivia: Sucre or La Paz; Sri Lanka: Kotte or Colombo — both accepted.'}};
 const ICON={classic:'<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/>',reverse:'<path d="M7 7h11l-3-3M17 17H6l3 3"/>',type:'<path d="M4 7h16v10H4z"/><path d="M8 11h0M12 11h0M16 11h0M8 14h8"/>',flags:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',time:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/>',survival:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'};
 const SKY={world:['#dcefff','#f4fbff'],na:['#c3d2ee','#f3dccf'],eu:['#d4eafa','#f3faf1'],as:['#ffdcc7','#fff3e8'],sa:['#cbeedd','#effaf1'],oc:['#b6e3f7','#fff3df'],af:['#ffdcab','#fff4de']};
 const rnd=s=>()=>(s=(s*9301+49297)%233280)/233280;
@@ -663,17 +687,23 @@ type:'<rect x="1" y="8" width="32" height="20" rx="3" fill="none" stroke-width="
 flags:'<path d="M4 33V2" stroke-width="2.5"/><path d="M4 3h22l-5 7 5 7H4z"/>',
 time:'<circle cx="17" cy="19" r="14" fill="none" stroke-width="2.5"/><path d="M17 19V11M17 19l6 4" stroke-width="2.5" fill="none"/><rect x="13" y="0" width="8" height="4" rx="1"/>',
 survival:'<path d="M17 32s-15-9-15-19a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 10-15 19-15 19z"/>'};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+let deferredInstall=null;const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone}catch(e){return false}};
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(!S)home()});
+function instBanner(){if(standalone()||st.get('instHide',0))return'';const L=t();if(!deferredInstall&&!isIOS)return'';
+ return `<div class="inst"><img src="icon-180.png" alt=""><div><b>${L.inst[0]}</b>${isIOS&&!deferredInstall?L.inst[2]:L.inst[1]}</div>${deferredInstall?`<button type="button" id="instB">${L.inst[3]}</button>`:''}<button type="button" class="quit" id="instX" aria-label="×">×</button></div>`}
 function home(){clearInterval(timerI);S=null;peng(.06);hud();showRec();panorama();const L=t();
  const lenOpts=[10,20,0];const fixed=['time','survival'].includes(mode);
  const best=Math.max(0,...Object.keys(L.modes).map(m=>st.get('rec_'+m+'_'+reg+(['time','survival'].includes(m)?'':'_'+len),0)));
- stage.innerHTML=`<div class="hstats">${[[ICON.flags,C.length,L.hs[0],'#e5484d'],['<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',7,L.hs[1],'#1f6feb'],[ICON.classic,6,L.hs[2],'#8b5cf6'],['<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',best,L.hs[3],'#e8930c']].map(([ic,n,l,c])=>`<div class="hs" style="--mc:${c}"><span class="mi"><svg viewBox="0 0 24 24">${ic}</svg></span><div><b>${n}</b><small>${l}</small></div></div>`).join('')}</div><div><p class="lbl">${L.modeL}</p><div class="modes">${Object.keys(L.modes).map(m=>`<button type="button" class="mode${m==mode?' on':''}" data-m="${m}" style="--mc:${MC[m]}"><svg class="deco" viewBox="0 0 34 34" aria-hidden="true">${DECO[m]}</svg><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[m]}</svg></span><b>${L.modes[m][0]}</b><small>${L.modes[m][1]}</small></button>`).join('')}</div></div>
+ stage.innerHTML=instBanner()+`<div class="hstats">${[[ICON.flags,C.length,L.hs[0],'#e5484d'],['<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',7,L.hs[1],'#1f6feb'],[ICON.classic,6,L.hs[2],'#8b5cf6'],['<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',best,L.hs[3],'#e8930c']].map(([ic,n,l,c])=>`<div class="hs" style="--mc:${c}"><span class="mi"><svg viewBox="0 0 24 24">${ic}</svg></span><div><b>${n}</b><small>${l}</small></div></div>`).join('')}</div><div><p class="lbl">${L.modeL}</p><div class="modes">${Object.keys(L.modes).map(m=>`<button type="button" class="mode${m==mode?' on':''}" data-m="${m}" style="--mc:${MC[m]}"><svg class="deco" viewBox="0 0 34 34" aria-hidden="true">${DECO[m]}</svg><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[m]}</svg></span><b>${L.modes[m][0]}</b><small>${L.modes[m][1]}</small></button>`).join('')}</div></div>
  <div><p class="lbl">${L.regL}</p><div class="chips">${Object.keys(L.reg).map(r=>`<button type="button" class="chip${r==reg?' on':''}" data-r="${r}" style="--rc:${RC[r]}"><i></i>${L.reg[r]} <span style="opacity:.6">${r=='world'?C.length:C.filter(x=>x.ct==r).length}</span></button>`).join('')}</div></div>
  ${fixed?'':`<div><p class="lbl">${L.lenL}</p><div class="chips">${lenOpts.map(n=>`<button type="button" class="chip${n==len?' on':''}" data-l="${n}">${n||L.all}</button>`).join('')}</div></div>`}
  <div class="row"><button type="button" id="go" style="--mc:${MC[mode]}">${L.start} →</button><button type="button" class="ghost" id="study">${L.study}</button></div>`;
  stage.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;st.set('mode',mode);home()});
  stage.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{reg=b.dataset.r;st.set('reg',reg);home()});
  stage.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{len=+b.dataset.l;st.set('len',len);home()});
- acc();$('#go').onclick=start;$('#study').onclick=study;$('#go').focus({preventScroll:true})}
+ acc();$('#go').onclick=start;const ib=$('#instB');if(ib)ib.onclick=async()=>{deferredInstall.prompt();await deferredInstall.userChoice.catch(()=>{});deferredInstall=null;home()};const ix=$('#instX');if(ix)ix.onclick=()=>{st.set('instHide',1);home()};$('#study').onclick=study;$('#go').focus({preventScroll:true})}
 
 function start(){const P=shuf(pool());const n=['time','survival'].includes(mode)?P.length:(len?Math.min(len,P.length):P.length);
  S={deck:P,n,i:0,score:0,ok:0,done:0,streak:0,best:0,lives:3,miss:[],time:60,locked:false};hud();if(mode=='survival'){S.stage=0;landmark(0)}else scene(reg);acc();
@@ -706,7 +736,7 @@ function typed(v){if(S.locked)return;const g=norm(v);if(!g){$('#ti').classList.r
  const close=all.some(a=>a.length>4&&lev(a,g)<=(a.length>8?2:1));answer(close,close?'almost':null)}
 
 function answer(ok,note){S.locked=true;const L=t(),x=S.cur,dt=(Date.now()-S.t0)/1000;S.done++;S.i++;
- if(ok){S.ok++;S.streak++;S.best=Math.max(S.best,S.streak);const base=S.k=='type'?150:100,speed=Math.max(0,Math.round(50-dt*5)),mult=1+Math.min(S.streak-1,4)*.25;const g=Math.round((base+speed)*mult);S.score+=g;pop('+'+g);flash(L.good)}
+ buzz(ok?18:[40,60,40]);if(ok){S.ok++;S.streak++;S.best=Math.max(S.best,S.streak);const base=S.k=='type'?150:100,speed=Math.max(0,Math.round(50-dt*5)),mult=1+Math.min(S.streak-1,4)*.25;const g=Math.round((base+speed)*mult);S.score+=g;pop('+'+g);flash(L.good)}
  else{S.streak=0;S.miss.push(x);flash('Brrr!');if(mode=='survival')S.lives--}
  hud();acc();if(ok&&mode=='survival'){const ns=Math.floor(S.score/300);if(ns>S.stage){S.stage=ns;peng(1);setTimeout(()=>{const p=$('#peng');p.style.transition='none';peng(0);void p.offsetWidth;p.style.transition='';landmark(ns);setTimeout(()=>peng((S.score%300)/300),350)},900)}else peng((S.score%300)/300)}else if(ok)peng(mode=='time'?(S.ok%10)/10:S.ok/S.n);
  const ans=`<span class="flag">${flagOf(x.iso)}</span> <b>${esc(nm(x))}</b> — <b>${esc(cap(x))}</b>`;
@@ -714,7 +744,7 @@ function answer(ok,note){S.locked=true;const L=t(),x=S.cur,dt=(Date.now()-S.t0)/
  if(mode=='time'){if(!ok)$('#fb').innerHTML=`<div class="res">${L.bad} ${ans}</div>`;setTimeout(()=>{if(S&&S.time>0)ask()},ok?350:1100);return}
  $('#fb').innerHTML=`<div class="res">${ok?(note=='almost'?L.almost:L.good):L.bad} ${ans}</div><div class="row" style="margin-top:12px"><button type="button" id="nx">${over?L.end:L.next} →</button></div>`;
  if($('#ti'))$('#ti').disabled=true,$('#tf').querySelectorAll('button').forEach(b=>b.disabled=true);
- const nx=$('#nx');nx.focus({preventScroll:true});nx.onclick=()=>over?end():ask()}
+ const nx=$('#nx');nx.focus({preventScroll:true});try{$('#fb').scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}nx.onclick=()=>{clearTimeout(S.auto);over?end():ask()};if(ok&&!over)S.auto=setTimeout(()=>{if(S&&$('#nx')===nx)ask()},1300)}
 
 function end(){clearInterval(timerI);const L=t(),k='rec_'+recKey(),old=st.get(k,0),nr=S.score>old;if(nr)st.set(k,S.score);showRec();if(!['time','survival'].includes(mode))peng(S.ok/S.n);
  const acc=S.done?Math.round(S.ok/S.done*100):0;const miss=[...new Set(S.miss)];
@@ -732,6 +762,7 @@ function study(){const L=t();stage.innerHTML=`<div class="meta"><span>${L.study}
 document.addEventListener('keydown',e=>{if(!S||S.locked||e.target.tagName=='INPUT')return;const n=+e.key;if(n>=1&&n<=4&&S.opts&&S.k!='type'&&stage.querySelector('.opt'))pick(n-1)});
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;st.set('lang',lang);applyLang();if(!S)home();else if(!S.locked)ask()});
 applyLang();home();
+if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
